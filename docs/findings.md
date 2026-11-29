@@ -291,7 +291,7 @@ The inventory timer is active and enabled; the memory sampler timer remains disa
 
 **Status: Confirmed in the reviewed draft source; fixed in PR #4; not deployed.**
 
-The owner console refreshes its log every two seconds. Before this follow-up, `refreshConsole()` unconditionally set the console stop button to enabled, and the click handler's `finally` block also enabled it immediately after the `POST /stop` request returned. The bridge can report `stopping` while the JVM is still saving and shutting down. During that interval the console could therefore submit another stop request.
+The owner console refreshes its log every two seconds. Before this follow-up, `refreshConsole()` unconditionally set the console stop button to enabled, and the click handler's `finally` block also enabled it immediately after the `POST /stop` request returned. The Admin-tab stop action had no shared in-flight guard with the console action. The bridge can report `stopping` while the JVM is still saving and shutting down, so either UI surface could submit a second stop request during that interval.
 
 The source-only fix gates the button on all three conditions: a saved bearer token exists, the latest authenticated `/status` response reports exactly `running`, and no stop request is in flight. The console now refreshes authenticated status before each log poll, disables the control for `stopping` and `stopped`, and fails closed if status cannot be refreshed or authorization is rejected. A shared state helper is loaded before the dashboard app and included in service-worker cache v6.
 
