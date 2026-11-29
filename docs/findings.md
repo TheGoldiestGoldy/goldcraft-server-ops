@@ -1,6 +1,6 @@
 # Findings: what worked and what did not
 
-Baseline snapshot date: 16 November 2026; follow-up findings through 26 November 2026.
+Baseline snapshot date: 16 November 2026; follow-up findings through 29 November 2026.
 
 ## Confirmed successes
 
