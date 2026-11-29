@@ -1,6 +1,6 @@
 # Findings: what worked and what did not
 
-Baseline snapshot date: 16 November 2026; follow-up findings through 26 November 2026.
+Baseline snapshot date: 16 November 2026; follow-up findings through 29 November 2026.
 
 ## Confirmed successes
 
@@ -284,3 +284,17 @@ These findings indicate unnecessary exposure and cache persistence paths, not ev
 ### Automation and measurement limits
 
 The inventory timer is active and enabled; the memory sampler timer remains disabled. The user-level arch-update timer runs `arch-update --check` only. The root-owned daily upgrade timer is absent. No TPS, MSPT, FPS, player-capacity, or controlled LOD-transfer benchmark was collected.
+
+## Follow-up source review: 29 November 2026
+
+### Owner-console graceful-stop re-enable race
+
+**Status: Confirmed in the reviewed draft source; fixed in PR #4; not deployed.**
+
+The owner console refreshes its log every two seconds. Before this follow-up, `refreshConsole()` unconditionally set the console stop button to enabled, and the click handler's `finally` block also enabled it immediately after the `POST /stop` request returned. The Admin-tab stop action had no shared in-flight guard with the console action. The bridge can report `stopping` while the JVM is still saving and shutting down, so either UI surface could submit a second stop request during that interval.
+
+The source-only fix gates both stop buttons on all three conditions: a saved bearer token exists, the latest authenticated `/status` response reports exactly `running`, and no stop request is in flight. A shared pending flag covers stop requests from either UI surface. The console now refreshes authenticated status before each log poll, disables the control for `stopping` and `stopped`, and fails closed if status cannot be refreshed or authorization is rejected. A shared state helper is loaded before the dashboard app and included in service-worker cache v6.
+
+Six Node behavioral cases cover authorized/running, missing token, stopping, stopped, pending request, and unknown state. The repository validator also checks helper load order, the fail-closed gate, absence of unconditional re-enabling, and service-worker inclusion. [GitHub Actions run 46223476867](https://github.com/TheGoldiestGoldy/goldcraft-server-ops/actions/runs/46223476867) passed all workflow steps, including the Node cases and existing privacy/secret/file checks.
+
+This establishes the source behavior and CI result only. It does not prove a live browser interaction or host deployment. Johnnysstation was not connected; no stop request was sent and no Minecraft process, world, or production setting was changed.

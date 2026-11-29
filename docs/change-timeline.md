@@ -91,3 +91,11 @@ Derived from configuration backups and dated maintenance artifacts. Existence do
 | 04:13:15 | Server GC log | GC log modification time advanced; this is not a TPS/MSPT measurement |
 | 04:13:39 | Read-only runtime audit | Minecraft status handshake returned 1.21.1/protocol 767, 0/20; process uptime 3 h 40 min; PSS/RSS 10.33/10.33 GiB, process swap 0.27 GiB, host MemAvailable 14.51 GiB, PSI some averages 0.00; no gameplay benchmark |
 | 04:13 UTC | Dashboard security review | Static page and public endpoint returned 200; unauthenticated /logs returned 401; service-worker dynamic caching, unused CSP host allowance, wildcard CORS and public PID/port identified for draft hardening |
+
+## Source-code review and validation (UTC; 29 November 2026)
+
+| Time | Event | Verified result / limitation |
+|---|---|---|
+| 04:04:37 | Owner-console stop-state patch committed | Seven-file source-only change on draft PR #4; adds fail-closed gating shared by the Admin-tab and console stop controls, authenticated status refresh during console polling, a shared state helper, service-worker cache v6, and six Node behavioral cases |
+| 04:08:35–04:08:43 | GitHub Actions validation on final PR head | Run 46223476867 completed successfully: Python compilation, dashboard security validator, JavaScript syntax, six console stop-state cases, forbidden-file checks, secret scan, personal/machine identifier scan, and private-evidence check |
+| 04:05 UTC | Deployment boundary | Desktop Commander reported no connected devices. No host files, server process, Minecraft world, or production configuration were accessed or changed; no live stop action was tested |

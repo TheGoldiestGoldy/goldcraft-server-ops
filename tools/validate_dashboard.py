@@ -23,6 +23,7 @@ def require(condition: bool, message: str) -> None:
 app = read("site/app.js")
 index = read("site/index.html")
 worker = read("site/sw.js")
+control_state = read("site/control-state.js")
 bridge = read("automation/bridge.py")
 
 private_host = re.compile(r"\.ts\.net", re.IGNORECASE)
@@ -49,6 +50,22 @@ if csp:
 require(re.search(r'const API_BASE = (""|window\.location\.origin);', app) is not None,
         "app.js: API base must remain same-origin")
 require('adminRequest("/logs?lines=400")' in app, "app.js: owner console log request missing")
+control_script_at = index.find('<script src="./control-state.js"')
+app_script_at = index.find('<script src="./app.js"')
+require(control_script_at >= 0 and app_script_at > control_script_at,
+        "index.html: console state helper must load before app.js")
+require("function syncStopButtons()" in app and "window.goldcraftCanRequestGracefulStop" in app,
+        "app.js: Admin-tab and console stop controls must use the shared fail-closed state helper")
+require('if (stopButton) stopButton.disabled = !enabled;' in app and 'if (consoleStopButton) consoleStopButton.disabled = !enabled;' in app,
+        "app.js: both stop controls must share the same state gate")
+require('$("#consoleStopButton").disabled = false;' not in app,
+        "app.js: log refresh must not unconditionally re-enable the console stop button")
+require("await refreshAdmin();" in app and "stopRequestPending = true;" in app and "stopRequestPending = false;" in app,
+        "app.js: stop controls must refresh actual state and guard in-flight requests")
+require('const isStop = action === "stop";' in app,
+        "app.js: Admin-tab stop action must use the shared in-flight guard")
+require('serverState === "running"' in control_state and "!pending" in control_state,
+        "control-state.js: stop requires a running server and no request in flight")
 
 download_block = bridge.split("    def send_download(self, requested):", 1)[1].split("    def send_static", 1)[0]
 bridge_downloads = set(re.findall(r'"(goldcraft-[^"]+\.zip)"', download_block))
@@ -67,9 +84,10 @@ require("consoleStopButton" in app and "window.confirm(" in app,
         "app.js: graceful-stop confirmation missing")
 require("innerHTML" not in app, "app.js: do not inject untrusted log text as HTML")
 
-require('const CACHE = "goldcraft-dashboard-v5"' in worker,
+require('const CACHE = "goldcraft-dashboard-v6"' in worker,
         "sw.js: cache version must invalidate the old dynamic cache")
 require("const STATIC_URLS = new Set(" in worker, "sw.js: exact static asset allowlist missing")
+require('"./control-state.js"' in worker, "sw.js: console state helper must be cached as a static asset")
 require("!STATIC_URLS.has(url.href)" in worker,
         "sw.js: non-static same-origin requests must bypass Cache Storage")
 require("cache.put(request, response.clone())" in worker,

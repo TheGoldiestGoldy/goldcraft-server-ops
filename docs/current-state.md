@@ -280,3 +280,11 @@ The selected values still match the existing sanitized config snapshots; no new 
 - VSS client: LOD receive enabled at 96 chunks with adaptive rate enabled; map ingestion disabled.
 
 The client/server DH excerpts remain different. These are configuration values, not proof of effective generation or transfer behavior. A controlled separated-player test and a complete Spark profile remain outstanding.
+
+## Dashboard owner-console source follow-up (29 November 2026)
+
+A source review of the draft dashboard found that the two-second console log refresh and the stop handler's `finally` block could re-enable the console stop button without checking the actual server state. The Admin-tab stop control also did not share the console's in-flight guard. A second stop request could therefore be submitted through either UI surface while the first shutdown/save was still in progress.
+
+Draft [PR #4](https://github.com/TheGoldiestGoldy/goldcraft-server-ops/pull/4) changes both Admin-tab and console stop controls to require a saved bearer token, a fresh `/status` response of exactly `running`, and no stop request already in flight. Console polling refreshes the status before reading logs; a failed status refresh disables the control. The helper is included in the v6 static service-worker cache.
+
+Six Node state cases and the repository's static dashboard checks passed in [GitHub Actions run 46223476867](https://github.com/TheGoldiestGoldy/goldcraft-server-ops/actions/runs/46223476867). This is source-level and CI evidence only. The home computer was not connected, so the patch is not deployed or live-tested; no Minecraft stop request, process change, configuration edit, or world access occurred. The 26 November machine snapshot remains the latest runtime evidence.
