@@ -1,5 +1,5 @@
-const CACHE = "goldcraft-dashboard-v5";
-const STATIC = ["./", "./index.html", "./styles.css", "./app.js", "./icon.svg", "./manifest.webmanifest"];
+const CACHE = "goldcraft-dashboard-v6";
+const STATIC = ["./", "./index.html", "./styles.css", "./app.js", "./control-state.js", "./icon.svg", "./manifest.webmanifest"];
 const STATIC_URLS = new Set(STATIC.map((path) => new URL(path, self.registration.scope).href));
 
 self.addEventListener("install", (event) => {
