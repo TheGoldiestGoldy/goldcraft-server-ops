@@ -346,17 +346,16 @@ function renderAdmin(data) {
 
   const running = data.state === "running" || data.state === "stopping";
   $("#startButton").disabled = running;
-  $("#stopButton").disabled = !running || data.state === "stopping";
-  syncConsoleStopButton();
+  syncStopButtons();
 }
 
 function lockAdmin(message = "") {
   adminData = null;
-  consoleStopPending = false;
+  stopRequestPending = false;
   $("#adminLocked").classList.remove("hidden");
   $("#adminUnlocked").classList.add("hidden");
   setText("#adminAuthMessage", message);
-  syncConsoleStopButton();
+  syncStopButtons();
 }
 
 async function refreshAdmin() {
@@ -370,7 +369,7 @@ async function refreshAdmin() {
       lockAdmin("The saved token was rejected. Paste the current token again.");
     } else {
       adminData = null;
-      syncConsoleStopButton();
+      syncStopButtons();
       setText("#controlMessage", `Could not reach the controller: ${error.message}`);
     }
     throw error;
@@ -378,6 +377,16 @@ async function refreshAdmin() {
 }
 
 async function runControl(action) {
+  const isStop = action === "stop";
+  if (isStop) {
+    if (!window.goldcraftCanRequestGracefulStop({
+      tokenPresent: Boolean(getToken()),
+      serverState: adminData?.state,
+      pending: stopRequestPending,
+    })) return;
+    stopRequestPending = true;
+    syncStopButtons();
+  }
   const buttons = ["#startButton", "#stopButton", "#refreshAdminButton"].map($);
   buttons.forEach((button) => { button.disabled = true; });
   try {
@@ -392,33 +401,40 @@ async function runControl(action) {
   } catch (error) {
     showToast(`Control request failed: ${error.message}`);
     await refreshAdmin().catch(() => {});
+  } finally {
+    if (isStop) {
+      stopRequestPending = false;
+      syncStopButtons();
+    }
   }
 }
 
 let consoleTimer = null;
 let consoleScrollPinned = true;
-let consoleStopPending = false;
+let stopRequestPending = false;
 
-function syncConsoleStopButton() {
-  const button = $("#consoleStopButton");
-  if (!button) return;
+function syncStopButtons() {
   const canStop = window.goldcraftCanRequestGracefulStop;
-  button.disabled = typeof canStop !== "function" || !canStop({
+  const enabled = typeof canStop === "function" && canStop({
     tokenPresent: Boolean(getToken()),
     serverState: adminData?.state,
-    pending: consoleStopPending,
+    pending: stopRequestPending,
   });
+  const stopButton = $("#stopButton");
+  const consoleStopButton = $("#consoleStopButton");
+  if (stopButton) stopButton.disabled = !enabled;
+  if (consoleStopButton) consoleStopButton.disabled = !enabled;
 }
 
 async function refreshConsole() {
   const output = $("#consoleOutput");
   if (!getToken()) {
-    syncConsoleStopButton();
+    syncStopButtons();
     output.textContent = "Unlock the owner controls on the Admin tab first. The console log is protected.";
     setText("#consoleStatus", "Authorization required");
     return;
   }
-  syncConsoleStopButton();
+  syncStopButtons();
   try {
     await refreshAdmin();
     const data = await adminRequest("/logs?lines=400");
@@ -427,7 +443,7 @@ async function refreshConsole() {
     if (wasAtBottom || consoleScrollPinned) output.scrollTop = output.scrollHeight;
     setText("#consoleStatus", `Connected · ${data.source || "server log"}`);
     setText("#consoleUpdated", `Updated ${new Date().toLocaleTimeString()}`);
-    syncConsoleStopButton();
+    syncStopButtons();
   } catch (error) {
     setText("#consoleStatus", `Log unavailable · ${error.message}`);
     if (error.status === 401) {
@@ -435,7 +451,7 @@ async function refreshConsole() {
       lockAdmin("Your saved owner token was rejected. Re-enter it on the Admin tab.");
       output.textContent = "Your saved owner token was rejected. Re-enter it on the Admin tab.";
     }
-    syncConsoleStopButton();
+    syncStopButtons();
   }
 }
 
@@ -476,11 +492,11 @@ function bindEvents() {
     if (!window.goldcraftCanRequestGracefulStop({
       tokenPresent: Boolean(getToken()),
       serverState: adminData?.state,
-      pending: consoleStopPending,
+      pending: stopRequestPending,
     })) return;
     if (!window.confirm("Gracefully stop Minecraft? Connected players will be disconnected after the world saves.")) return;
-    consoleStopPending = true;
-    syncConsoleStopButton();
+    stopRequestPending = true;
+    syncStopButtons();
     try {
       const data = await adminRequest("/stop", { method: "POST" });
       renderAdmin(data);
@@ -492,8 +508,8 @@ function bindEvents() {
       showToast(`Stop request failed: ${error.message}`);
       await refreshAdmin().catch(() => {});
     } finally {
-      consoleStopPending = false;
-      syncConsoleStopButton();
+      stopRequestPending = false;
+      syncStopButtons();
     }
   });
   $$(".nav-tab").forEach((button) => button.addEventListener("click", () => switchTab(button.dataset.tab)));
