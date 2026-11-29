@@ -54,12 +54,16 @@ control_script_at = index.find('<script src="./control-state.js"')
 app_script_at = index.find('<script src="./app.js"')
 require(control_script_at >= 0 and app_script_at > control_script_at,
         "index.html: console state helper must load before app.js")
-require("function syncConsoleStopButton()" in app and "window.goldcraftCanRequestGracefulStop" in app,
-        "app.js: console stop button must use the shared fail-closed state helper")
+require("function syncStopButtons()" in app and "window.goldcraftCanRequestGracefulStop" in app,
+        "app.js: Admin-tab and console stop controls must use the shared fail-closed state helper")
+require('if (stopButton) stopButton.disabled = !enabled;' in app and 'if (consoleStopButton) consoleStopButton.disabled = !enabled;' in app,
+        "app.js: both stop controls must share the same state gate")
 require('$("#consoleStopButton").disabled = false;' not in app,
         "app.js: log refresh must not unconditionally re-enable the console stop button")
-require("await refreshAdmin();" in app and "consoleStopPending = true;" in app and "consoleStopPending = false;" in app,
-        "app.js: console stop control must refresh actual state and guard an in-flight stop")
+require("await refreshAdmin();" in app and "stopRequestPending = true;" in app and "stopRequestPending = false;" in app,
+        "app.js: stop controls must refresh actual state and guard in-flight requests")
+require('const isStop = action === "stop";' in app,
+        "app.js: Admin-tab stop action must use the shared in-flight guard")
 require('serverState === "running"' in control_state and "!pending" in control_state,
         "control-state.js: stop requires a running server and no request in flight")
 
