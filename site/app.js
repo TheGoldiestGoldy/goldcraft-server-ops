@@ -347,12 +347,16 @@ function renderAdmin(data) {
   const running = data.state === "running" || data.state === "stopping";
   $("#startButton").disabled = running;
   $("#stopButton").disabled = !running || data.state === "stopping";
+  syncConsoleStopButton();
 }
 
 function lockAdmin(message = "") {
+  adminData = null;
+  consoleStopPending = false;
   $("#adminLocked").classList.remove("hidden");
   $("#adminUnlocked").classList.add("hidden");
   setText("#adminAuthMessage", message);
+  syncConsoleStopButton();
 }
 
 async function refreshAdmin() {
@@ -365,6 +369,8 @@ async function refreshAdmin() {
       removeToken();
       lockAdmin("The saved token was rejected. Paste the current token again.");
     } else {
+      adminData = null;
+      syncConsoleStopButton();
       setText("#controlMessage", `Could not reach the controller: ${error.message}`);
     }
     throw error;
@@ -391,26 +397,45 @@ async function runControl(action) {
 
 let consoleTimer = null;
 let consoleScrollPinned = true;
+let consoleStopPending = false;
+
+function syncConsoleStopButton() {
+  const button = $("#consoleStopButton");
+  if (!button) return;
+  const canStop = window.goldcraftCanRequestGracefulStop;
+  button.disabled = typeof canStop !== "function" || !canStop({
+    tokenPresent: Boolean(getToken()),
+    serverState: adminData?.state,
+    pending: consoleStopPending,
+  });
+}
 
 async function refreshConsole() {
   const output = $("#consoleOutput");
   if (!getToken()) {
-    $("#consoleStopButton").disabled = true;
+    syncConsoleStopButton();
     output.textContent = "Unlock the owner controls on the Admin tab first. The console log is protected.";
     setText("#consoleStatus", "Authorization required");
     return;
   }
-  $("#consoleStopButton").disabled = false;
+  syncConsoleStopButton();
   try {
+    await refreshAdmin();
     const data = await adminRequest("/logs?lines=400");
     const wasAtBottom = output.scrollHeight - output.scrollTop - output.clientHeight < 48;
     output.textContent = (data.lines || []).join("\n") || "The server log is currently empty.";
     if (wasAtBottom || consoleScrollPinned) output.scrollTop = output.scrollHeight;
     setText("#consoleStatus", `Connected · ${data.source || "server log"}`);
     setText("#consoleUpdated", `Updated ${new Date().toLocaleTimeString()}`);
+    syncConsoleStopButton();
   } catch (error) {
     setText("#consoleStatus", `Log unavailable · ${error.message}`);
-    if (error.status === 401) output.textContent = "Your saved owner token was rejected. Re-enter it on the Admin tab.";
+    if (error.status === 401) {
+      removeToken();
+      lockAdmin("Your saved owner token was rejected. Re-enter it on the Admin tab.");
+      output.textContent = "Your saved owner token was rejected. Re-enter it on the Admin tab.";
+    }
+    syncConsoleStopButton();
   }
 }
 
@@ -448,18 +473,27 @@ function bindEvents() {
     consoleScrollPinned = output.scrollHeight - output.scrollTop - output.clientHeight < 48;
   });
   $("#consoleStopButton").addEventListener("click", async () => {
+    if (!window.goldcraftCanRequestGracefulStop({
+      tokenPresent: Boolean(getToken()),
+      serverState: adminData?.state,
+      pending: consoleStopPending,
+    })) return;
     if (!window.confirm("Gracefully stop Minecraft? Connected players will be disconnected after the world saves.")) return;
-    $("#consoleStopButton").disabled = true;
+    consoleStopPending = true;
+    syncConsoleStopButton();
     try {
       const data = await adminRequest("/stop", { method: "POST" });
+      renderAdmin(data);
       setText("#consoleStatus", data.message || "Graceful stop requested.");
       showToast(data.message || "Graceful stop requested.");
       await refreshConsole();
       setTimeout(() => { refreshAdmin().catch(() => {}); refreshPublic(false).catch(() => {}); }, 1500);
     } catch (error) {
       showToast(`Stop request failed: ${error.message}`);
+      await refreshAdmin().catch(() => {});
     } finally {
-      $("#consoleStopButton").disabled = false;
+      consoleStopPending = false;
+      syncConsoleStopButton();
     }
   });
   $$(".nav-tab").forEach((button) => button.addEventListener("click", () => switchTab(button.dataset.tab)));
