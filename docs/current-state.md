@@ -283,7 +283,7 @@ The client/server DH excerpts remain different. These are configuration values, 
 
 ## Dashboard owner-console source follow-up (29 November 2026)
 
-A source review of the draft owner-console implementation found that the two-second log refresh and the stop handler's `finally` block could both re-enable the console stop button without checking the actual server state. A second stop request could therefore be submitted while the first shutdown/save was still in progress.
+A source review of the draft dashboard found that the two-second console log refresh and the stop handler's `finally` block could re-enable the console stop button without checking the actual server state. The Admin-tab stop control also did not share the console's in-flight guard. A second stop request could therefore be submitted through either UI surface while the first shutdown/save was still in progress.
 
 Draft [PR #4](https://github.com/TheGoldiestGoldy/goldcraft-server-ops/pull/4) changes the control gate to require a saved bearer token, a fresh `/status` response of exactly `running`, and no stop request already in flight. Console polling refreshes the status before reading logs; a failed status refresh disables the control. The helper is included in the v6 static service-worker cache.
 
