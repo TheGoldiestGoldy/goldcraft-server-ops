@@ -1,6 +1,6 @@
 # Findings: what worked and what did not
 
-Baseline snapshot date: 16 November 2026; follow-up findings through 29 November 2026.
+Baseline snapshot date: 16 November 2026; follow-up findings through 30 November 2026.
 
 ## Confirmed successes
 
@@ -298,3 +298,14 @@ The source-only fix gates both stop buttons on all three conditions: a saved bea
 Six Node behavioral cases cover authorized/running, missing token, stopping, stopped, pending request, and unknown state. The repository validator also checks helper load order, the fail-closed gate, absence of unconditional re-enabling, and service-worker inclusion. [GitHub Actions run 46223476867](https://github.com/TheGoldiestGoldy/goldcraft-server-ops/actions/runs/46223476867) passed all workflow steps, including the Node cases and existing privacy/secret/file checks.
 
 This establishes the source behavior and CI result only. It does not prove a live browser interaction or host deployment. Johnnysstation was not connected; no stop request was sent and no Minecraft process, world, or production setting was changed.
+
+
+### Stop-pending state must survive authentication lock (30 November 2026)
+
+**Status: Confirmed in PR #4 source; corrected in draft PR #5; not deployed.**
+
+The previous shared stop gate stored its pending flag in the dashboard application. `lockAdmin()` reset that flag when an authenticated status request received 401. Because the owner console polls status independently while a stop POST can still be unresolved, an authorization transition could clear the in-flight guard. If the owner reauthenticated and a subsequent status response reported `running` before the original stop request settled, a second stop request could pass the UI gate.
+
+The follow-up moves pending state inside the shared gate object. The gate exposes `begin()`, `canRequest()`, and `finish()`; only the stop request's `finally` path calls `finish()`. The authentication-lock path no longer has access to a reset operation. Regression cases verify that a second acquisition is rejected and pending state survives lock/reauthentication until settlement.
+
+The change is in [draft PR #5](https://github.com/TheGoldiestGoldy/goldcraft-server-ops/pull/5). Local Node checks passed before publication; GitHub Actions is the repository-level validation. This is not a live-browser or host-deployment test.
