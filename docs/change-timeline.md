@@ -107,5 +107,5 @@ Derived from configuration backups and dated maintenance artifacts. Existence do
 |---|---|---|
 | 03:57 | Source review and local regression check | Identified that `lockAdmin()` could clear the pending flag while a stop POST remained unresolved. The new stateful gate's Node state and pending/auth-lock lifecycle checks passed locally in Node 22.16.0 |
 | 04:02–04:03 | Follow-up published to draft PR #5 | Pending state is encapsulated; `begin()` rejects a second acquisition and only the request's `finally` path calls `finish()`. Both Admin-tab and console stop actions use the same gate |
-| 04:03 | GitHub Actions validation | Run 46350814123 was in progress at the time of this record; no CI pass is claimed yet |
+| After 04:03 | Final-head GitHub Actions validation | Run [46350867293](https://github.com/TheGoldiestGoldy/goldcraft-server-ops/actions/runs/46350867293) passed on head `8a8d2bd`: Python compilation, dashboard security validation, JavaScript syntax, stop-state regression tests, forbidden-file checks, secret scanning, identifier scanning, and private-evidence checks |
 | 04:03 | Deployment boundary | Desktop Commander had no connected devices. No live browser, bridge, Minecraft process, world, or production configuration was accessed or changed |
