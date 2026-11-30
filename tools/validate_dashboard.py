@@ -24,6 +24,7 @@ app = read("site/app.js")
 index = read("site/index.html")
 worker = read("site/sw.js")
 control_state = read("site/control-state.js")
+state_tests = read("tools/test_console_state.js")
 bridge = read("automation/bridge.py")
 
 private_host = re.compile(r"\.ts\.net", re.IGNORECASE)
@@ -54,18 +55,29 @@ control_script_at = index.find('<script src="./control-state.js"')
 app_script_at = index.find('<script src="./app.js"')
 require(control_script_at >= 0 and app_script_at > control_script_at,
         "index.html: console state helper must load before app.js")
-require("function syncStopButtons()" in app and "window.goldcraftCanRequestGracefulStop" in app,
+require("const stopGate = window.goldcraftCreateStopGate();" in app,
+        "app.js: stop gate must be initialized before controls")
+require("function syncStopButtons()" in app and "stopGate.canRequest(" in app,
         "app.js: Admin-tab and console stop controls must use the shared fail-closed state helper")
 require('if (stopButton) stopButton.disabled = !enabled;' in app and 'if (consoleStopButton) consoleStopButton.disabled = !enabled;' in app,
         "app.js: both stop controls must share the same state gate")
 require('$("#consoleStopButton").disabled = false;' not in app,
         "app.js: log refresh must not unconditionally re-enable the console stop button")
-require("await refreshAdmin();" in app and "stopRequestPending = true;" in app and "stopRequestPending = false;" in app,
+require("await refreshAdmin();" in app and "stopGate.begin(" in app and "stopGate.finish()" in app,
         "app.js: stop controls must refresh actual state and guard in-flight requests")
+require("stopRequestPending" not in app, "app.js: pending state must be owned by the shared stop gate")
+lock_admin = app.split("function lockAdmin(", 1)[1].split("async function refreshAdmin", 1)[0]
+require("stopGate.finish()" not in lock_admin,
+        "app.js: authentication lock must not release an unresolved stop request")
+console_stop = app.split('$("#consoleStopButton").addEventListener("click", async () => {', 1)[1].split('$("#adminForm")', 1)[0]
+require("stopGate.canRequest(" in console_stop and "stopGate.begin(" in console_stop and "stopGate.finish()" in console_stop,
+        "app.js: console stop control must acquire and release the same shared gate")
 require('const isStop = action === "stop";' in app,
         "app.js: Admin-tab stop action must use the shared in-flight guard")
-require('serverState === "running"' in control_state and "!pending" in control_state,
-        "control-state.js: stop requires a running server and no request in flight")
+require("root.goldcraftCreateStopGate" in control_state and 'serverState === "running"' in control_state and "let pending = false;" in control_state and "pending = true;" in control_state and "pending = false;" in control_state,
+        "control-state.js: stop gate must own pending state and require a running server")
+require("reauthenticated" in state_tests and "gate.isPending()" in state_tests and "gate.finish()" in state_tests,
+        "test_console_state.js: authentication lock and reauthentication must preserve an in-flight stop")
 
 download_block = bridge.split("    def send_download(self, requested):", 1)[1].split("    def send_static", 1)[0]
 bridge_downloads = set(re.findall(r'"(goldcraft-[^"]+\.zip)"', download_block))
