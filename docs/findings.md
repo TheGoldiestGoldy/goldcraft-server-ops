@@ -297,7 +297,7 @@ The source-only fix gates both stop buttons on all three conditions: a saved bea
 
 Six Node behavioral cases cover authorized/running, missing token, stopping, stopped, pending request, and unknown state. The repository validator also checks helper load order, the fail-closed gate, absence of unconditional re-enabling, and service-worker inclusion. [GitHub Actions run 46223476867](https://github.com/TheGoldiestGoldy/goldcraft-server-ops/actions/runs/46223476867) passed all workflow steps, including the Node cases and existing privacy/secret/file checks.
 
-This establishes the source behavior and CI result only. It does not prove a live browser interaction or host deployment. Johnnysstation was not connected; no stop request was sent and no Minecraft process, world, or production setting was changed.
+This establishes the source behavior and CI result only. It does not prove a live browser interaction or host deployment. the authorized home computer was not connected; no stop request was sent and no Minecraft process, world, or production setting was changed.
 
 
 ### Stop-pending state must survive authentication lock (30 November 2026)
