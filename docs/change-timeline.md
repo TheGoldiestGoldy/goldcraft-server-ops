@@ -99,3 +99,13 @@ Derived from configuration backups and dated maintenance artifacts. Existence do
 | 04:04:37 | Owner-console stop-state patch committed | Seven-file source-only change on draft PR #4; adds fail-closed gating shared by the Admin-tab and console stop controls, authenticated status refresh during console polling, a shared state helper, service-worker cache v6, and six Node behavioral cases |
 | 04:08:35–04:08:43 | GitHub Actions validation on final PR head | Run 46223476867 completed successfully: Python compilation, dashboard security validator, JavaScript syntax, six console stop-state cases, forbidden-file checks, secret scan, personal/machine identifier scan, and private-evidence check |
 | 04:05 UTC | Deployment boundary | Desktop Commander reported no connected devices. No host files, server process, Minecraft world, or production configuration were accessed or changed; no live stop action was tested |
+
+
+## Stop-control state ownership follow-up (UTC; 30 November 2026)
+
+| Time | Event | Verified result / limitation |
+|---|---|---|
+| 03:57 | Source review and local regression check | Identified that `lockAdmin()` could clear the pending flag while a stop POST remained unresolved. The new stateful gate's Node state and pending/auth-lock lifecycle checks passed locally in Node 22.16.0 |
+| 04:02–04:03 | Follow-up published to draft PR #5 | Pending state is encapsulated; `begin()` rejects a second acquisition and only the request's `finally` path calls `finish()`. Both Admin-tab and console stop actions use the same gate |
+| After 04:03 | Final-head GitHub Actions validation | Run [46350867293](https://github.com/TheGoldiestGoldy/goldcraft-server-ops/actions/runs/46350867293) passed on head `8a8d2bd`: Python compilation, dashboard security validation, JavaScript syntax, stop-state regression tests, forbidden-file checks, secret scanning, identifier scanning, and private-evidence checks |
+| 04:03 | Deployment boundary | Desktop Commander had no connected devices. No live browser, bridge, Minecraft process, world, or production configuration was accessed or changed |

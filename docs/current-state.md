@@ -288,3 +288,12 @@ A source review of the draft dashboard found that the two-second console log ref
 Draft [PR #4](https://github.com/TheGoldiestGoldy/goldcraft-server-ops/pull/4) changes both Admin-tab and console stop controls to require a saved bearer token, a fresh `/status` response of exactly `running`, and no stop request already in flight. Console polling refreshes the status before reading logs; a failed status refresh disables the control. The helper is included in the v6 static service-worker cache.
 
 Six Node state cases and the repository's static dashboard checks passed in [GitHub Actions run 46223476867](https://github.com/TheGoldiestGoldy/goldcraft-server-ops/actions/runs/46223476867). This is source-level and CI evidence only. The home computer was not connected, so the patch is not deployed or live-tested; no Minecraft stop request, process change, configuration edit, or world access occurred. The 26 November machine snapshot remains the latest runtime evidence.
+
+
+## Stop-gate authentication-reset follow-up (30 November 2026)
+
+A second source review found that `lockAdmin()` cleared the loose stop-pending flag even though it can run from a concurrent authenticated status refresh while a stop POST is unresolved. If authorization is rejected during that window and later restored while the reported server state is again `running`, the UI could permit a second stop request before the first request settles.
+
+Draft [PR #5](https://github.com/TheGoldiestGoldy/goldcraft-server-ops/pull/5) moves pending ownership into the shared stop gate. Only the stop request's `finally` path releases it; authentication locking and reauthentication cannot reset it. The Node regression test covers duplicate acquisition, authentication lock, reauthentication, and release after settlement.
+
+This is source-level evidence only. The authorized home computer was not connected during this audit; no live browser, bridge, server, process, world, or production setting was tested or changed.
