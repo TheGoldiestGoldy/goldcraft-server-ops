@@ -296,4 +296,4 @@ A second source review found that `lockAdmin()` cleared the loose stop-pending f
 
 Draft [PR #5](https://github.com/TheGoldiestGoldy/goldcraft-server-ops/pull/5) moves pending ownership into the shared stop gate. Only the stop request's `finally` path releases it; authentication locking and reauthentication cannot reset it. The Node regression test covers duplicate acquisition, authentication lock, reauthentication, and release after settlement.
 
-This is source-level evidence only. Johnnysstation was disconnected during this audit; no live browser, bridge, server, process, world, or production setting was tested or changed.
+This is source-level evidence only. The authorized home computer was not connected during this audit; no live browser, bridge, server, process, world, or production setting was tested or changed.
