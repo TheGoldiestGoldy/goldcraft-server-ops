@@ -99,3 +99,13 @@ Derived from configuration backups and dated maintenance artifacts. Existence do
 | 04:04:37 | Owner-console stop-state patch committed | Seven-file source-only change on draft PR #4; adds fail-closed gating shared by the Admin-tab and console stop controls, authenticated status refresh during console polling, a shared state helper, service-worker cache v6, and six Node behavioral cases |
 | 04:08:35–04:08:43 | GitHub Actions validation on final PR head | Run 46223476867 completed successfully: Python compilation, dashboard security validator, JavaScript syntax, six console stop-state cases, forbidden-file checks, secret scan, personal/machine identifier scan, and private-evidence check |
 | 04:05 UTC | Deployment boundary | Desktop Commander reported no connected devices. No host files, server process, Minecraft world, or production configuration were accessed or changed; no live stop action was tested |
+
+
+## Stop-control state ownership follow-up (UTC; 30 November 2026)
+
+| Time | Event | Verified result / limitation |
+|---|---|---|
+| 03:57 | Stop-gate authentication-reset edge case identified | Source review found that `lockAdmin()` could clear the pending flag while a stop POST remained unresolved; a concurrent 401 followed by reauthentication could reopen the UI gate |
+| 03:57 | Stateful stop gate added on draft PR #5 | Pending state is encapsulated; `begin()` rejects a second acquisition and only the request's `finally` path calls `finish()`. Regression tests cover authentication lock/reauthentication persistence |
+| 03:57 | Local Node regression check | Stop-gate state cases and pending/auth-lock lifecycle test passed in Node 22.16.0; repository CI result is recorded on PR #5 after publication |
+| 03:57 | Deployment boundary | Desktop Commander had no connected devices. No live browser, bridge, Minecraft process, world, or production configuration was accessed or changed |
