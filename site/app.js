@@ -309,7 +309,7 @@ async function refreshPublic(showFailure = true) {
 
 function switchTab(id, updateHash = true) {
   if (!document.getElementById(id)) id = "overview";
-  $$(".nav-tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.tab === id));
+  $(".nav-tab").forEach((button) => button.addEventListener("click", () => switchTab(button.dataset.tab)));
   $$(".tab-panel").forEach((panel) => panel.classList.toggle("active", panel.id === id));
   if (updateHash) history.replaceState(null, "", `#${id}`);
   window.scrollTo({ top: 0, behavior: "smooth" });
