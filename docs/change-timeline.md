@@ -105,7 +105,7 @@ Derived from configuration backups and dated maintenance artifacts. Existence do
 
 | Time | Event | Verified result / limitation |
 |---|---|---|
-| 03:57 | Stop-gate authentication-reset edge case identified | Source review found that `lockAdmin()` could clear the pending flag while a stop POST remained unresolved; a concurrent 401 followed by reauthentication could reopen the UI gate |
-| 03:57 | Stateful stop gate added on draft PR #5 | Pending state is encapsulated; `begin()` rejects a second acquisition and only the request's `finally` path calls `finish()`. Regression tests cover authentication lock/reauthentication persistence |
-| 03:57 | Local Node regression check | Stop-gate state cases and pending/auth-lock lifecycle test passed in Node 22.16.0; repository CI result is recorded on PR #5 after publication |
-| 03:57 | Deployment boundary | Desktop Commander had no connected devices. No live browser, bridge, Minecraft process, world, or production configuration was accessed or changed |
+| 03:57 | Source review and local regression check | Identified that `lockAdmin()` could clear the pending flag while a stop POST remained unresolved. The new stateful gate's Node state and pending/auth-lock lifecycle checks passed locally in Node 22.16.0 |
+| 04:02–04:03 | Follow-up published to draft PR #5 | Pending state is encapsulated; `begin()` rejects a second acquisition and only the request's `finally` path calls `finish()`. Both Admin-tab and console stop actions use the same gate |
+| 04:03 | GitHub Actions validation | Run 46350814123 was in progress at the time of this record; no CI pass is claimed yet |
+| 04:03 | Deployment boundary | Desktop Commander had no connected devices. No live browser, bridge, Minecraft process, world, or production configuration was accessed or changed |
