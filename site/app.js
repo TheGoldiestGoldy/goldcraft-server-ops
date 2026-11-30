@@ -2,6 +2,7 @@
 
 const API_BASE = "";
 const TOKEN_KEY = "goldcraftAdminToken";
+const stopGate = window.goldcraftCreateStopGate();
 const REFRESH_MS = 20000;
 const DOWNLOAD_PATHS = new Set([
   "/download/goldcraft-mods.zip",
@@ -351,7 +352,6 @@ function renderAdmin(data) {
 
 function lockAdmin(message = "") {
   adminData = null;
-  stopRequestPending = false;
   $("#adminLocked").classList.remove("hidden");
   $("#adminUnlocked").classList.add("hidden");
   setText("#adminAuthMessage", message);
@@ -379,12 +379,10 @@ async function refreshAdmin() {
 async function runControl(action) {
   const isStop = action === "stop";
   if (isStop) {
-    if (!window.goldcraftCanRequestGracefulStop({
+    if (!stopGate.begin({
       tokenPresent: Boolean(getToken()),
       serverState: adminData?.state,
-      pending: stopRequestPending,
     })) return;
-    stopRequestPending = true;
     syncStopButtons();
   }
   const buttons = ["#startButton", "#stopButton", "#refreshAdminButton"].map($);
@@ -403,7 +401,7 @@ async function runControl(action) {
     await refreshAdmin().catch(() => {});
   } finally {
     if (isStop) {
-      stopRequestPending = false;
+      stopGate.finish();
       syncStopButtons();
     }
   }
@@ -411,14 +409,11 @@ async function runControl(action) {
 
 let consoleTimer = null;
 let consoleScrollPinned = true;
-let stopRequestPending = false;
 
 function syncStopButtons() {
-  const canStop = window.goldcraftCanRequestGracefulStop;
-  const enabled = typeof canStop === "function" && canStop({
+  const enabled = stopGate.canRequest({
     tokenPresent: Boolean(getToken()),
     serverState: adminData?.state,
-    pending: stopRequestPending,
   });
   const stopButton = $("#stopButton");
   const consoleStopButton = $("#consoleStopButton");
@@ -489,13 +484,13 @@ function bindEvents() {
     consoleScrollPinned = output.scrollHeight - output.scrollTop - output.clientHeight < 48;
   });
   $("#consoleStopButton").addEventListener("click", async () => {
-    if (!window.goldcraftCanRequestGracefulStop({
+    const stopInput = {
       tokenPresent: Boolean(getToken()),
       serverState: adminData?.state,
-      pending: stopRequestPending,
-    })) return;
+    };
+    if (!stopGate.canRequest(stopInput)) return;
     if (!window.confirm("Gracefully stop Minecraft? Connected players will be disconnected after the world saves.")) return;
-    stopRequestPending = true;
+    if (!stopGate.begin(stopInput)) return;
     syncStopButtons();
     try {
       const data = await adminRequest("/stop", { method: "POST" });
@@ -508,11 +503,11 @@ function bindEvents() {
       showToast(`Stop request failed: ${error.message}`);
       await refreshAdmin().catch(() => {});
     } finally {
-      stopRequestPending = false;
+      stopGate.finish();
       syncStopButtons();
     }
   });
-  $$(".nav-tab").forEach((button) => button.addEventListener("click", () => switchTab(button.dataset.tab)));
+  $(".nav-tab").forEach((button) => button.addEventListener("click", () => switchTab(button.dataset.tab)));
   $$("[data-tab-target]").forEach((button) => button.addEventListener("click", () => switchTab(button.dataset.tabTarget)));
   $("#modSearch").addEventListener("input", renderMods);
 
