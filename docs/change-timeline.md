@@ -109,3 +109,12 @@ Derived from configuration backups and dated maintenance artifacts. Existence do
 | 04:02–04:03 | Follow-up published to draft PR #5 | Pending state is encapsulated; `begin()` rejects a second acquisition and only the request's `finally` path calls `finish()`. Both Admin-tab and console stop actions use the same gate |
 | After 04:03 | Final-head GitHub Actions validation | Run [46350867293](https://github.com/TheGoldiestGoldy/goldcraft-server-ops/actions/runs/46350867293) passed on head `8a8d2bd`: Python compilation, dashboard security validation, JavaScript syntax, stop-state regression tests, forbidden-file checks, secret scanning, identifier scanning, and private-evidence checks |
 | 04:03 | Deployment boundary | Desktop Commander had no connected devices. No live browser, bridge, Minecraft process, world, or production configuration was accessed or changed |
+
+
+## Dashboard static-asset route correction (UTC; 1 December 2026)
+
+| Event | Verified result / limitation |
+|---|---|
+| Source cross-check | Found that `index.html` loads `control-state.js` and the service worker caches it, but the bridge's explicit static route map omitted `/control-state.js`; the bridge would return 401 Unauthorized because the path misses the static map and falls through to the bearer-auth check when serving the dashboard |
+| Draft PR #6 | Added the missing static mapping and validator checks requiring all local HTML `src`/`href` assets to exist in both the bridge route map and service-worker static cache |
+| Deployment boundary | The authorized home computer was disconnected. No live HTTP response, browser behavior, bridge process, Minecraft process, world, or production setting was accessed or changed; the fix remains unmerged and undeployed |

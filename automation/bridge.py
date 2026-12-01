@@ -217,6 +217,7 @@ class Handler(BaseHTTPRequestHandler):
             "/index.html": "index.html",
             "/styles.css": "styles.css",
             "/app.js": "app.js",
+            "/control-state.js": "control-state.js",
             "/manifest.webmanifest": "manifest.webmanifest",
             "/sw.js": "sw.js",
             "/icon.svg": "icon.svg",
