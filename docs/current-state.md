@@ -297,3 +297,12 @@ A second source review found that `lockAdmin()` cleared the loose stop-pending f
 Draft [PR #5](https://github.com/TheGoldiestGoldy/goldcraft-server-ops/pull/5) moves pending ownership into the shared stop gate. Only the stop request's `finally` path releases it; authentication locking and reauthentication cannot reset it. The Node regression test covers duplicate acquisition, authentication lock, reauthentication, and release after settlement.
 
 This is source-level evidence only. The authorized home computer was not connected during this audit; no live browser, bridge, server, process, world, or production setting was tested or changed.
+
+
+## Dashboard static-asset route audit (1 December 2026)
+
+**Status: Confirmed source mismatch; corrected in draft PR #6; not deployed.**
+
+The dashboard HTML loads `./control-state.js` before `app.js`, and the service worker includes that helper in its static cache. The bridge's explicit `send_static()` route map did not include `/control-state.js`. When the dashboard is served by the bridge, that request would fall through to the normal not-found response; the following `app.js` startup then calls the missing `window.goldcraftCreateStopGate` factory and cannot initialize the owner controls.
+
+Draft [PR #6](https://github.com/TheGoldiestGoldy/goldcraft-server-ops/pull/6) adds the missing same-origin static route and strengthens the repository validator so every local `src`/`href` asset referenced by `index.html` must be present in both the bridge route map and the service-worker static cache. This is a source-level defect found by comparing the HTML, service worker, and bridge allowlist. No live HTTP 404 was captured, because the authorized host was disconnected; the correction is not deployed.
