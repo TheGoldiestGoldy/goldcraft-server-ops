@@ -74,6 +74,21 @@ require("stopGate.canRequest(" in console_stop and "stopGate.begin(" in console_
         "app.js: console stop control must acquire and release the same shared gate")
 require('const isStop = action === "stop";' in app,
         "app.js: Admin-tab stop action must use the shared in-flight guard")
+
+# Every local asset referenced by the HTML must be served by the bridge's
+# explicit static-route map and included in the service-worker static cache.
+static_route_block = bridge.split("    def send_static(self, request_path):", 1)[1].split("        filename = allowed.get", 1)[0]
+bridge_static_map = dict(re.findall(r'["\\'](/[^"\\']+)["\\']\\s*:\\s*["\\']([^"\\']+)["\\']', static_route_block))
+html_assets = {"/" + asset for asset in re.findall(r'(?:src|href)="\\./([^"]+)"', index)}
+missing_bridge_assets = sorted(asset for asset in html_assets if bridge_static_map.get(asset) != asset.lstrip("/"))
+require(not missing_bridge_assets,
+        f"index.html: local assets missing from bridge static routes: {missing_bridge_assets}")
+worker_static_block = worker.split("const STATIC = [", 1)[1].split("];", 1)[0]
+worker_assets = set(re.findall(r'"(\\./[^"]+)"', worker_static_block))
+missing_worker_assets = sorted("./" + asset.lstrip("/") for asset in html_assets if "./" + asset.lstrip("/") not in worker_assets)
+require(not missing_worker_assets,
+        f"sw.js: HTML-referenced local assets missing from static cache: {missing_worker_assets}")
+
 require("root.goldcraftCreateStopGate" in control_state and 'serverState === "running"' in control_state and "let pending = false;" in control_state and "pending = true;" in control_state and "pending = false;" in control_state,
         "control-state.js: stop gate must own pending state and require a running server")
 require("reauthenticated" in state_tests and "gate.isPending()" in state_tests and "gate.finish()" in state_tests,
