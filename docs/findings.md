@@ -309,3 +309,12 @@ The previous shared stop gate stored its pending flag in the dashboard applicati
 The follow-up moves pending state inside the shared gate object. The gate exposes `begin()`, `canRequest()`, and `finish()`; only the stop request's `finally` path calls `finish()`. The authentication-lock path no longer has access to a reset operation. Regression cases verify that a second acquisition is rejected and pending state survives lock/reauthentication until settlement.
 
 The change is in [draft PR #5](https://github.com/TheGoldiestGoldy/goldcraft-server-ops/pull/5). Local Node checks passed before publication; GitHub Actions is the repository-level validation. This is not a live-browser or host-deployment test.
+
+
+### Dashboard helper asset omitted from bridge route allowlist (1 December 2026)
+
+**Status: Confirmed by source comparison; corrected in draft PR #6; not deployed.**
+
+The dashboard's `index.html` references `./control-state.js` before `app.js`, and `sw.js` lists the helper as a cacheable static asset. However, the bridge's `send_static()` allowlist contained no `/control-state.js` mapping. Because the bridge is the same-origin HTTP server for the dashboard, the helper request would not be served by its static handler. `app.js` immediately invokes `window.goldcraftCreateStopGate()`, so the owner dashboard initialization would fail if this branch were deployed without the route.
+
+Draft [PR #6](https://github.com/TheGoldiestGoldy/goldcraft-server-ops/pull/6) adds the missing mapping. The validator now cross-checks every local asset referenced by the HTML against both the bridge static route map and service-worker cache list. This finding comes from source inspection, not a live request; the home computer was offline and no host or production files were changed.
