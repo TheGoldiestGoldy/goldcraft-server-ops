@@ -115,6 +115,6 @@ Derived from configuration backups and dated maintenance artifacts. Existence do
 
 | Event | Verified result / limitation |
 |---|---|
-| Source cross-check | Found that `index.html` loads `control-state.js` and the service worker caches it, but the bridge's explicit static route map omitted `/control-state.js`; the bridge would return not-found for that asset when serving the dashboard |
+| Source cross-check | Found that `index.html` loads `control-state.js` and the service worker caches it, but the bridge's explicit static route map omitted `/control-state.js`; the bridge would return 401 Unauthorized because the path misses the static map and falls through to the bearer-auth check when serving the dashboard |
 | Draft PR #6 | Added the missing static mapping and validator checks requiring all local HTML `src`/`href` assets to exist in both the bridge route map and service-worker static cache |
 | Deployment boundary | The authorized home computer was disconnected. No live HTTP response, browser behavior, bridge process, Minecraft process, world, or production setting was accessed or changed; the fix remains unmerged and undeployed |
