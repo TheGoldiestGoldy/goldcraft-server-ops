@@ -11,6 +11,7 @@ import time
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from stop_state import stop_request_decision
 
 HOME_DIR = Path.home()
 SERVER_DIR = (HOME_DIR / "Minecraft Fabric server 1.21.1").resolve()
@@ -26,7 +27,7 @@ LOG_DIR = HOME_DIR / ".local/state/goldcraft-control"
 LOG_DIR.mkdir(parents=True, exist_ok=True)
 LOCK = threading.Lock()
 OWNED_PROCESS = None
-STOP_REQUESTED = False
+STOP_REQUESTED_PID = None
 
 def find_server():
     for entry in Path("/proc").iterdir():
@@ -47,7 +48,7 @@ def find_server():
 def response_state(message=None):
     pid, uptime = find_server()
     state = "running" if pid else "stopped"
-    if STOP_REQUESTED and pid:
+    if pid is not None and STOP_REQUESTED_PID == pid:
         state = "stopping"
     result = {"state": state, "pid": pid, "uptimeSeconds": uptime}
     if message:
@@ -277,7 +278,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(503, {"error": f"Could not read the Fabric log: {error}"})
         return self.send_json(404, {"error": "Not found"})
     def do_POST(self):
-        global OWNED_PROCESS, STOP_REQUESTED
+        global OWNED_PROCESS, STOP_REQUESTED_PID
         if not self.authorized():
             return self.send_json(401, {"error": "Unauthorized"})
         if self.headers.get("Content-Length", "0") not in ("", "0"):
@@ -295,7 +296,7 @@ class Handler(BaseHTTPRequestHandler):
                     )
                 finally:
                     log.close()
-                STOP_REQUESTED = False
+                STOP_REQUESTED_PID = None
                 for _ in range(20):
                     time.sleep(0.25)
                     pid, _ = find_server()
@@ -303,9 +304,12 @@ class Handler(BaseHTTPRequestHandler):
                         break
                 return self.send_json(200, response_state("Started with the existing start.sh configuration."))
             if self.path == "/stop":
-                if not pid:
-                    STOP_REQUESTED = False
+                decision = stop_request_decision(STOP_REQUESTED_PID, pid)
+                if decision == "already_stopped":
+                    STOP_REQUESTED_PID = None
                     return self.send_json(200, response_state("The Fabric server is already stopped."))
+                if decision == "already_stopping":
+                    return self.send_json(202, response_state("A graceful stop is already in progress for this Minecraft process."))
                 if OWNED_PROCESS is not None and OWNED_PROCESS.poll() is None and OWNED_PROCESS.stdin:
                     OWNED_PROCESS.stdin.write(b"stop\n")
                     OWNED_PROCESS.stdin.flush()
@@ -313,7 +317,7 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     os.kill(pid, signal.SIGTERM)
                     message = "Graceful SIGTERM sent to the existing Minecraft JVM; its shutdown hook is saving the world."
-                STOP_REQUESTED = True
+                STOP_REQUESTED_PID = pid
                 return self.send_json(200, response_state(message))
             return self.send_json(404, {"error": "Not found"})
 

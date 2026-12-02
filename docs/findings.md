@@ -318,3 +318,14 @@ The change is in [draft PR #5](https://github.com/TheGoldiestGoldy/goldcraft-ser
 The dashboard's `index.html` references `./control-state.js` before `app.js`, and `sw.js` lists the helper as a cacheable static asset. However, the bridge's `send_static()` allowlist contained no `/control-state.js` mapping. Because the bridge is the same-origin HTTP server for the dashboard, the helper request would fall through to the bearer-auth check and receive 401 Unauthorized, because a static script request does not carry the controller bearer header. `app.js` immediately invokes `window.goldcraftCreateStopGate()`, so the owner dashboard initialization would fail if this branch were deployed without the route.
 
 Draft [PR #6](https://github.com/TheGoldiestGoldy/goldcraft-server-ops/pull/6) adds the missing mapping. The validator now cross-checks every local asset referenced by the HTML against both the bridge static route map and service-worker cache list. This finding comes from source inspection, not a live request; the home computer was offline and no host or production files were changed.
+
+
+### Bridge-side `/stop` must be idempotent across clients (2 December 2026)
+
+**Status: Confirmed source-level gap; corrected in draft PR #7; not deployed.**
+
+The browser-side stop gate protects one dashboard instance, but separate browser sessions can still issue concurrent or repeated authenticated POST requests. The bridge already serialized POST handlers with `LOCK`, yet the previous `/stop` handler did not check whether a graceful stop had already been requested for the currently detected JVM PID. A second request while that process remained visible could therefore send another `stop` command or SIGTERM.
+
+The correction tracks the PID associated with the pending shutdown. A repeated request for the same PID returns HTTP 202 and the existing `stopping` state without sending another command. A new PID is eligible for a new stop request; an absent process is treated as already stopped. The decision logic is isolated in `automation/stop_state.py` and covered by five Python regression cases, including same-PID duplication and a replacement process.
+
+The finding comes from source inspection, not a live duplicate-request reproduction. The host was disconnected and no Minecraft process, world, bridge service, or production configuration was changed.
