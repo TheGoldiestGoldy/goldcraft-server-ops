@@ -15,3 +15,8 @@ Live addresses, credentials, authentication mode, access-control state and firew
 ## Reporting
 
 Report security problems privately through the repository's security policy. Do not open a public issue containing a live address, token, player identity or exploit procedure.
+
+
+## Public dashboard-origin remediation (4 December 2026)
+
+A repository audit found that the default branch embedded the private dashboard origin in the README, joining guide, browser API base, and Content Security Policy. The remediation branch removes the origin from public documentation and uses same-origin API requests with `connect-src 'self'`. The private player-dashboard link remains distributed through the community channel. This is a source change only; the hosted dashboard was not deployed or live-tested as part of this remediation.

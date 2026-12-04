@@ -87,3 +87,8 @@ This is a newer **filesystem observation**, not a successful startup or player-l
 **Important:** The changed DH rate limits and bandwidth configuration have not been validated for transfer behavior, memory use, TPS, MSPT, or client FPS. A configured global bandwidth limit of `0` must not be described as a proven effective unlimited rate without confirming the mod's semantics. No recommendation to deploy these settings is implied. The JAR count difference is an inventory discrepancy, not proof that three mods were deliberately removed or that the server can start successfully.
 
 The locally inspected MTR 4.1.0-beta.2, Distant Horizons 3.3.3, and Voxy Server Side JAR SHA-256 hashes **match** their existing entries in [the server mod inventory](../inventory/server-mods.md). No binaries, raw logs, addresses, player data, or live configuration files were uploaded. A full sanitized mod inventory regeneration and controlled restart/performance validation remain outstanding.
+
+
+## Public repository security audit (4 December 2026)
+
+The default branch contained five references to the private dashboard hostname across four files. A dedicated remediation branch removes those references, changes browser API requests to same-origin paths, and restricts CSP connections to `'self'`. The change is staged for review and has not been deployed. The home computer was disconnected during this audit, so no host-side state or Minecraft runtime was inspected.
