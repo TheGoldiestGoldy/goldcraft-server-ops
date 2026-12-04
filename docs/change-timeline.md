@@ -35,3 +35,6 @@ Derived from configuration backups and dated maintenance artifacts. Existence do
 | 2026-11-16T22:44:29.546210+00:00 | config/DistantHorizons.toml.before-range-validation-20261116.bak | file | 0.0 MiB |
 | 2026-11-16T23:01:00.073403+00:00 | maintenance/vss-restore-audit-20261116 | directory | 5.9 MiB |
 | 2026-11-16T23:06:49.471740+00:00 | maintenance/vss-restore-20261116 | directory | 5131.8 MiB |
+
+
+| 2026-12-04 | Public dashboard-origin remediation branch | Source/security change | Removed five private-hostname references across README, joining guide, dashboard JS and CSP; switched browser API calls to same-origin and CSP to `connect-src 'self'`. Not deployed; pending review. |
