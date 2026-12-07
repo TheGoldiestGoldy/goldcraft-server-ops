@@ -115,3 +115,10 @@ The log collector counted more than one million ERROR-labelled lines across 160 
 - Whether DH real-time updates alone can run without forced bulk sync.
 - Actual client LOD transfer rate after the latest restore.
 - Which mod dominates two-player separated-region stalls.
+
+
+## Public dashboard origin disclosure (4 December 2026)
+
+**Status: Confirmed and remediated in a review branch; default branch still requires merge.**
+
+A read of the public default-branch files found five references to the private dashboard hostname in the README, joining guide, dashboard JavaScript, and dashboard HTML CSP. A dedicated branch removes the public links, routes browser API requests through the serving origin, and changes the CSP connection policy to same-origin only. The branch was checked for residual Tailscale hostnames and IPv4 endpoint literals in each changed file. This is a repository-level correction, not proof of deployment or host reachability.
