@@ -17,7 +17,7 @@ Derived from configuration backups and dated maintenance artifacts. Existence do
 | 2026-10-22T03:30:53.958559+00:00 | maintenance/world-trim-preview-2026-10-22.md | file | 0.0 MiB |
 | 2026-10-22T03:32:43.583980+00:00 | maintenance/world-trim-result-2026-10-22.md | file | 0.0 MiB |
 | 2026-10-22T03:40:00.167335+00:00 | config/c2me.toml.before-stutter-tuning-2026-10-22.bak | file | 0.0 MiB |
-| 2026-10-23T20:17:22.009199+00:00 | start-server.bat.before-java26-zgc.bak | file | 0.0 MiB |
+| 2026-10-23T20:17:07.127884+00:00 | start-server.bat.before-java26-zgc.bak | file | 0.0 MiB |
 | 2026-10-24T05:48:54.865961+00:00 | config/vss-server-config.yaml.before-vss-reenable-20261103.bak | file | 0.0 MiB |
 | 2026-10-25T02:50:08.460035+00:00 | config/DistantHorizons.toml.before-dh-channel-20261025.bak | file | 0.0 MiB |
 | 2026-11-02T22:42:00.063264+00:00 | config/DistantHorizons.toml.before-100fps-baseline-20261103.bak | file | 0.0 MiB |
@@ -32,9 +32,14 @@ Derived from configuration backups and dated maintenance artifacts. Existence do
 | 2026-11-16T01:01:59.725749+00:00 | config/DistantHorizons.toml.before-lod-sync-20261116-191319.bak | file | 0.0 MiB |
 | 2026-11-16T01:39:05.764227+00:00 | maintenance/lod-cache-reuse-20261116-013746 | directory | 3703.8 MiB |
 | 2026-11-16T19:41:04.376454+00:00 | config/DistantHorizons.toml.before-on-demand-lods-20261116.bak | file | 0.0 MiB |
-| 2026-11-16T22:44:29.546210+00:00 | config/DistantHorizons.toml.before-range-validation-20261116.bak | file | 0.0 MiB |
+| 2026-11-16T22:44:29.471445+00:00 | config/DistantHorizons.toml.before-range-validation-20261116.bak | file | 0.0 MiB |
 | 2026-11-16T23:01:00.073403+00:00 | maintenance/vss-restore-audit-20261116 | directory | 5.9 MiB |
 | 2026-11-16T23:06:49.471740+00:00 | maintenance/vss-restore-20261116 | directory | 5131.8 MiB |
 
+## Repository audit entries
 
-| 2026-12-04 | Public dashboard-origin remediation branch | Source/security change | Removed five private-hostname references across README, joining guide, dashboard JS and CSP; switched browser API calls to same-origin and CSP to `connect-src 'self'`. Not deployed; pending review. |
+| Date (UTC) | Artifact | Type | Result |
+|---|---|---|---|
+| 2026-12-04 | Public dashboard-origin remediation | Source/security change | Same-origin API base and `connect-src 'self'` changes were staged; the hosted dashboard was not deployed or live-tested. |
+| 2026-12-07 | Public default-branch recheck | Repository/security audit | The four affected public files on `main` now contain no Tailscale hostname or private 100.x endpoint literal. The 4 December pending-branch statement is superseded; deployment remains unverified. |
+| 2026-12-07 | Inventory cross-branch reconciliation | Documentation/evidence audit | `main` publishes 85 server / 102 client counts. A separate 23 November audit branch records 82 server JARs (81 parsed, 1 malformed) / 100 client JARs. No live inventory refresh was possible; both snapshots are retained as distinct evidence. |
