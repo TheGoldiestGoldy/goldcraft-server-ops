@@ -297,3 +297,23 @@ A second source review found that `lockAdmin()` cleared the loose stop-pending f
 Draft [PR #5](https://github.com/TheGoldiestGoldy/goldcraft-server-ops/pull/5) moves pending ownership into the shared stop gate. Only the stop request's `finally` path releases it; authentication locking and reauthentication cannot reset it. The Node regression test covers duplicate acquisition, authentication lock, reauthentication, and release after settlement.
 
 This is source-level evidence only. The authorized home computer was not connected during this audit; no live browser, bridge, server, process, world, or production setting was tested or changed.
+
+
+## Dashboard static-asset route audit (1 December 2026)
+
+**Status: Confirmed source mismatch; corrected in draft PR #6; not deployed.**
+
+The dashboard HTML loads `./control-state.js` before `app.js`, and the service worker includes that helper in its static cache. The bridge's explicit `send_static()` route map did not include `/control-state.js`. When the dashboard is served by the bridge, that request would fall through to the bearer-auth check and receive 401 Unauthorized, because a static script request does not carry the controller bearer header; the following `app.js` startup then calls the missing `window.goldcraftCreateStopGate` factory and cannot initialize the owner controls.
+
+Draft [PR #6](https://github.com/TheGoldiestGoldy/goldcraft-server-ops/pull/6) adds the missing same-origin static route and strengthens the repository validator so every local `src`/`href` asset referenced by `index.html` must be present in both the bridge route map and the service-worker static cache. This is a source-level defect found by comparing the HTML, service worker, and bridge allowlist. No live HTTP 404 was captured, because the authorized host was disconnected; the correction is not deployed.
+
+
+## Bridge-side graceful-stop idempotency (2 December 2026)
+
+**Status: Corrected in draft PR #7; not deployed.**
+
+The browser's shared stop gate prevents duplicate requests within one dashboard page, but it cannot coordinate separate browsers or clients. In the previous bridge implementation, the POST handler serialized requests with a lock but did not make `/stop` idempotent: a second authenticated request received while the same JVM PID was still present could send another `stop` command or another SIGTERM.
+
+Draft [PR #7](https://github.com/TheGoldiestGoldy/goldcraft-server-ops/pull/7) records the PID for which a graceful stop was requested. A repeat request for that same PID returns HTTP 202 with state `stopping` without sending another shutdown signal. A different PID can receive a new stop request, and an absent process is reported as already stopped. Five pure Python regression cases cover these decisions.
+
+This is source and unit-test evidence only. The authorized home computer was disconnected; no live bridge request, Minecraft process, world, or production setting was accessed or changed.

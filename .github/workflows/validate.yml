@@ -20,6 +20,8 @@ jobs:
         run: node --check site/app.js && node --check site/sw.js && node --check site/control-state.js && node --check tools/test_console_state.js
       - name: Test console stop-state gating
         run: node tools/test_console_state.js
+      - name: Test bridge graceful-stop idempotency
+        run: python tools/test_bridge_stop_state.py
       - name: Check forbidden tracked file types
         run: |
           if git ls-files | grep -E '\.(jar|zip|7z|rar|mca|mcr|nbt|log|log\.gz)$'; then

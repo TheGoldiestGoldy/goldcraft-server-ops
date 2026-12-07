@@ -74,6 +74,30 @@ require("stopGate.canRequest(" in console_stop and "stopGate.begin(" in console_
         "app.js: console stop control must acquire and release the same shared gate")
 require('const isStop = action === "stop";' in app,
         "app.js: Admin-tab stop action must use the shared in-flight guard")
+
+# Every local asset referenced by the HTML must be served by the bridge's
+# explicit static-route map and included in the service-worker static cache.
+static_route_block = bridge.split("    def send_static(self, request_path):", 1)[1].split("        filename = allowed.get", 1)[0]
+bridge_static_map = dict(
+    re.findall(r"""["'](/[^"']+)["']\s*:\s*["']([^"']+)["']""", static_route_block)
+)
+html_assets = {
+    "/" + asset
+    for asset in re.findall(r"""(?:src|href)="\./([^"]+)""", index)
+}
+missing_bridge_assets = sorted(
+    asset for asset in html_assets if bridge_static_map.get(asset) != asset.lstrip("/")
+)
+require(not missing_bridge_assets,
+        f"index.html: local assets missing from bridge static routes: {missing_bridge_assets}")
+worker_static_block = worker.split("const STATIC = [", 1)[1].split("];", 1)[0]
+worker_assets = set(re.findall(r"""["'](\./[^"']+)["']""", worker_static_block))
+missing_worker_assets = sorted(
+    asset for asset in html_assets if "." + asset not in worker_assets
+)
+require(not missing_worker_assets,
+        f"sw.js: HTML-referenced local assets missing from static cache: {missing_worker_assets}")
+
 require("root.goldcraftCreateStopGate" in control_state and 'serverState === "running"' in control_state and "let pending = false;" in control_state and "pending = true;" in control_state and "pending = false;" in control_state,
         "control-state.js: stop gate must own pending state and require a running server")
 require("reauthenticated" in state_tests and "gate.isPending()" in state_tests and "gate.finish()" in state_tests,
@@ -124,6 +148,22 @@ require('"port":' not in public_status,
         "bridge.py: public status must omit the server port")
 require('self.send_header("Content-Security-Policy"' in bridge,
         "bridge.py: static responses need a CSP header")
+
+
+stop_state = read("automation/stop_state.py")
+stop_state_tests = read("tools/test_bridge_stop_state.py")
+require("from stop_state import stop_request_decision" in bridge,
+        "bridge.py: graceful-stop endpoint must use the shared idempotency decision")
+require("STOP_REQUESTED_PID = None" in bridge and "STOP_REQUESTED_PID = pid" in bridge,
+        "bridge.py: pending stop must be associated with the exact JVM process")
+require("if pid is not None and STOP_REQUESTED_PID == pid:" in bridge,
+        "bridge.py: only the process with a pending stop request may report stopping")
+require('if decision == "already_stopping":' in bridge and "self.send_json(202" in bridge,
+        "bridge.py: duplicate stop requests must be accepted without sending a second command")
+require("def stop_request_decision(" in stop_state and '"already_stopped"' in stop_state and '"already_stopping"' in stop_state,
+        "stop_state.py: idempotency decisions must distinguish stopped and stopping processes")
+require("duplicate request for the same process" in stop_state_tests and "new process after an earlier stop request" in stop_state_tests,
+        "test_bridge_stop_state.py: duplicate and replacement-process cases are required")
 
 if failures:
     for failure in failures:
