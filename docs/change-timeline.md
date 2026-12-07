@@ -17,7 +17,7 @@ Derived from configuration backups and dated maintenance artifacts. Existence do
 | 2026-10-22T03:30:53.958559+00:00 | maintenance/world-trim-preview-2026-10-22.md | file | 0.0 MiB |
 | 2026-10-22T03:32:43.583980+00:00 | maintenance/world-trim-result-2026-10-22.md | file | 0.0 MiB |
 | 2026-10-22T03:40:00.167335+00:00 | config/c2me.toml.before-stutter-tuning-2026-10-22.bak | file | 0.0 MiB |
-| 2026-10-23T20:17:07.127884+00:00 | start-server.bat.before-java26-zgc.bak | file | 0.0 MiB |
+| 2026-10-23T20:17:22.009199+00:00 | start-server.bat.before-java26-zgc.bak | file | 0.0 MiB |
 | 2026-10-24T05:48:54.865961+00:00 | config/vss-server-config.yaml.before-vss-reenable-20261103.bak | file | 0.0 MiB |
 | 2026-10-25T02:50:08.460035+00:00 | config/DistantHorizons.toml.before-dh-channel-20261025.bak | file | 0.0 MiB |
 | 2026-11-02T22:42:00.063264+00:00 | config/DistantHorizons.toml.before-100fps-baseline-20261103.bak | file | 0.0 MiB |
