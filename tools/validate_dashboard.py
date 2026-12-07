@@ -149,6 +149,22 @@ require('"port":' not in public_status,
 require('self.send_header("Content-Security-Policy"' in bridge,
         "bridge.py: static responses need a CSP header")
 
+
+stop_state = read("automation/stop_state.py")
+stop_state_tests = read("tools/test_bridge_stop_state.py")
+require("from stop_state import stop_request_decision" in bridge,
+        "bridge.py: graceful-stop endpoint must use the shared idempotency decision")
+require("STOP_REQUESTED_PID = None" in bridge and "STOP_REQUESTED_PID = pid" in bridge,
+        "bridge.py: pending stop must be associated with the exact JVM process")
+require("if pid is not None and STOP_REQUESTED_PID == pid:" in bridge,
+        "bridge.py: only the process with a pending stop request may report stopping")
+require('if decision == "already_stopping":' in bridge and "self.send_json(202" in bridge,
+        "bridge.py: duplicate stop requests must be accepted without sending a second command")
+require("def stop_request_decision(" in stop_state and '"already_stopped"' in stop_state and '"already_stopping"' in stop_state,
+        "stop_state.py: idempotency decisions must distinguish stopped and stopping processes")
+require("duplicate request for the same process" in stop_state_tests and "new process after an earlier stop request" in stop_state_tests,
+        "test_bridge_stop_state.py: duplicate and replacement-process cases are required")
+
 if failures:
     for failure in failures:
         print(f"FAIL: {failure}")
