@@ -32,9 +32,16 @@ Derived from configuration backups and dated maintenance artifacts. Existence do
 | 2026-11-16T01:01:59.725749+00:00 | config/DistantHorizons.toml.before-lod-sync-20261116-191319.bak | file | 0.0 MiB |
 | 2026-11-16T01:39:05.764227+00:00 | maintenance/lod-cache-reuse-20261116-013746 | directory | 3703.8 MiB |
 | 2026-11-16T19:41:04.376454+00:00 | config/DistantHorizons.toml.before-on-demand-lods-20261116.bak | file | 0.0 MiB |
-| 2026-11-16T22:44:29.546210+00:00 | config/DistantHorizons.toml.before-range-validation-20261116.bak | file | 0.0 MiB |
+| 2026-11-16T22:44:29.471445+00:00 | config/DistantHorizons.toml.before-range-validation-20261116.bak | file | 0.0 MiB |
 | 2026-11-16T23:01:00.073403+00:00 | maintenance/vss-restore-audit-20261116 | directory | 5.9 MiB |
 | 2026-11-16T23:06:49.471740+00:00 | maintenance/vss-restore-20261116 | directory | 5131.8 MiB |
 
+## Repository audit entries
 
-| 2026-12-04 | Public dashboard-origin remediation branch | Source/security change | Removed five private-hostname references across README, joining guide, dashboard JS and CSP; switched browser API calls to same-origin and CSP to `connect-src 'self'`. Not deployed; pending review. |
+| Date (UTC) | Artifact | Type | Result |
+|---|---|---|---|
+| 2026-12-04 | Public dashboard-origin remediation | Source/security change | Same-origin API base and `connect-src 'self'` changes were staged; the hosted dashboard was not deployed or live-tested. |
+| 2026-12-07 | Public default-branch recheck | Repository/security audit | The four affected public files on `main` now contain no Tailscale hostname or private 100.x endpoint literal. The 4 December pending-branch statement is superseded; deployment remains unverified. |
+| 2026-12-07 | Inventory cross-branch reconciliation | Documentation/evidence audit | `main` publishes 85 server / 102 client counts. A separate 23 November audit branch records 82 server JARs (81 parsed, 1 malformed) / 100 client JARs. No live inventory refresh was possible; both snapshots are retained as distinct evidence. |
+
+| 2026-12-08 | PR #9 documentation branch validation | CI/security validation | GitHub Actions run [47746113029](https://github.com/TheGoldiestGoldy/goldcraft-server-ops/actions/runs/47746113029) passed on the PR head: Python tool compilation, forbidden-file, secret, personal/machine identifier, and private-evidence checks. No runtime, browser, inventory regeneration, archive CRC, or performance tests ran. PR #9 currently reports mergeable=true; still draft/unmerged. |

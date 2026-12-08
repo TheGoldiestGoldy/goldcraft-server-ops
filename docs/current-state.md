@@ -88,7 +88,17 @@ This is a newer **filesystem observation**, not a successful startup or player-l
 
 The locally inspected MTR 4.1.0-beta.2, Distant Horizons 3.3.3, and Voxy Server Side JAR SHA-256 hashes **match** their existing entries in [the server mod inventory](../inventory/server-mods.md). No binaries, raw logs, addresses, player data, or live configuration files were uploaded. A full sanitized mod inventory regeneration and controlled restart/performance validation remain outstanding.
 
+## Public repository audit: 7 December 2026 (UTC)
 
-## Public repository security audit (4 December 2026)
+A fresh read of the **current public `main` branch** found no Tailscale `.ts.net` hostname or private 100.x endpoint literal in the four previously affected files: `README.md`, `docs/joining.md`, `site/app.js`, and `site/index.html`. The browser API base is same-origin (`API_BASE = ""`) and the HTML CSP contains `connect-src 'self'`. This supersedes the 4 December statement that the correction was only in a review branch. It establishes repository contents only; it does not establish that the hosted dashboard was deployed or reachable.
 
-The default branch contained five references to the private dashboard hostname across four files. A dedicated remediation branch removes those references, changes browser API requests to same-origin paths, and restricts CSP connections to `'self'`. The change is staged for review and has not been deployed. The home computer was disconnected during this audit, so no host-side state or Minecraft runtime was inspected.
+## Inventory reconciliation: 7 December 2026 (UTC)
+
+The published `main` branch still reports 85 server mods and 102 client mods in its inventory Markdown and README. A separate inventory-audit branch contains a later-dated (23 November) read-only inventory: 82 server JAR files (81 parsed Fabric metadata entries and one malformed metadata JAR) and 100 client JAR files, with filename/size/SHA-256 reconciliation recorded there. The branch states that all 100 client JAR metadata records parsed and the 82 server CSV rows matched the observed filenames, sizes and hashes.
+
+These are two different repository snapshots, not proof of the current installed files on 7 December. The 23 November audit branch is not the published `main` inventory. Because the authorized home computer was disconnected during this audit, do not replace the published counts or describe either set as today's live inventory. Reconcile from a fresh read-only host scan before promoting the newer inventory.
+
+
+## Documentation branch validation: 8 December 2026 (UTC)
+
+The documentation reconciliation branch passed GitHub Actions run [47746113029](https://github.com/TheGoldiestGoldy/goldcraft-server-ops/actions/runs/47746113029) on commit `bb43f65062e8b37492b3cc87d24fa6ff5d843a2e`. The single validation job completed Python tool compilation, forbidden tracked-file checks, obvious-secret scanning, personal/machine-identifier scanning, and private-generated-evidence rejection. This run did not execute Minecraft, browser integration, mod metadata parsing, profile archive validation, or performance benchmarks. The PR comparison currently reports mergeable=true, but it remains a draft and has not been merged. Host inspection and hosted dashboard deployment remain unverified.
